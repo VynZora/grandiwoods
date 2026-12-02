@@ -15,13 +15,16 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.contrib.sitemaps.views import sitemap
-from grandywoods_app.sitemaps import StaticViewSitemap, NearByPlaceSitemap
 from django.views.generic import TemplateView
+from django.views.static import serve
+from django.http import JsonResponse
 from django.conf import settings
-from django.conf.urls.static import static
+
+from grandywoods_app.sitemaps import StaticViewSitemap, NearByPlaceSitemap
 
 
 sitemaps = {
@@ -30,9 +33,18 @@ sitemaps = {
 }
 
 
+def health_check(request):
+    return JsonResponse({'status': 'ok'})
+
+
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # Main website
     path('', include('grandywoods_app.urls')),
+
+    # Health check for Render
+    path('health/', health_check, name='health_check'),
 
     # Sitemap
     path(
@@ -46,11 +58,18 @@ urlpatterns = [
     path(
         'robots.txt',
         TemplateView.as_view(
-            template_name="robots.txt",
-            content_type="text/plain"
-        )
+            template_name='robots.txt',
+            content_type='text/plain'
+        ),
+        name='robots'
+    ),
+
+    # Media files
+    re_path(
+        r'^media/(?P<path>.*)$',
+        serve,
+        {'document_root': settings.MEDIA_ROOT}
     ),
 ]
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
-handler404 = 'grandywoods_app.views.page_404'   
+handler404 = 'grandywoods_app.views.page_404'
