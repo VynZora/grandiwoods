@@ -23,14 +23,27 @@ load_dotenv(BASE_DIR / ".env", override=True)
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-1$0rmn2(m2nv8ybaqv7m&ug9dvn1jtp)(-d=l_5jb@_o^!x1r!"
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-# ALLOWED_HOSTS = ['grandiwoods.onrender.com',"*"]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "ALLOWED_HOSTS",
+        "grandiwoods.com,www.grandiwoods.com"
+    ).split(",")
+    if host.strip()
+]
 
-ALLOWED_HOSTS =["*"]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://grandiwoods.com,https://www.grandiwoods.com"
+    ).split(",")
+    if origin.strip()
+]
 
 # Application definition
 
